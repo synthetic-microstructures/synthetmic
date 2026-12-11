@@ -1,9 +1,10 @@
 import tempfile
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum, auto
 from pathlib import Path
-from typing import Any, Callable, Self
+from typing import Any, Self
 
 import numpy as np
 import pyvista as pv
@@ -340,11 +341,39 @@ class DiagramGenerator(ABC):
         phases: IntArray | None = None,
         colormap: str = "tab20",
         opacity: float = 1.0,
+        plotter: pv.Plotter | None = None,
         show_edges: bool = True,
         show_scalar_bar: bool = True,
         show_positions: bool = False,
-        show_plot: bool = True,
     ) -> pv.Plotter:
+        """
+        Plot the generated diagram as pyvista figure.
+
+        Parameters
+        ----------
+        colorby : str, optional, options: {"volume", "error", "phase", "random"}
+            specifies how to color the diagram.
+        target_volumes : FloatArray or None, optional
+            target volumes to use if `colorby="error"`
+        phases : IntArray or None, optional
+            phases to use if `colorby="phase"`
+        colormap : str, optional
+            a string representing one of the supported colormaps in the matplotlib library.
+        opacity : float, optional
+            pyvista figure opacity.
+        plotter : pyvista.Plotter or None, optional
+            pyvista's Plotter object to start with, if None, a new object will be created.
+        show_edges : bool, optional
+            whether to show cell edges or not.
+        show_scalar_bar : bool, optional
+            whether to show scalar bar or not.
+        show_positions : bool, optional
+            whether to show final seed positions or not.
+
+        Returns
+        -------
+        pyvista.Plotter
+        """
         check_is_fitted(self, ["pd_"])
 
         if colorby not in Colorby:
@@ -381,7 +410,9 @@ class DiagramGenerator(ABC):
         mesh.cell_data[colorby] = scalars[mesh.cell_data["num"].astype(int)]
         clim = scalars.min(), scalars.max()
 
-        plotter = pv.Plotter(off_screen=True, notebook=False)
+        if plotter is None:
+            plotter = pv.Plotter()
+
         plotter.add_mesh(
             mesh,
             scalars=colorby,
@@ -407,9 +438,6 @@ class DiagramGenerator(ABC):
 
         if self.space_dim_in_ == 2:
             plotter.camera_position = "xy"
-
-        if show_plot:
-            plotter.show(interactive=False)
 
         return plotter
 
