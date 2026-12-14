@@ -22,6 +22,8 @@ def plot_2dcells_as_matplotlib_fig(
     title: str | None = None,
     colorby: FloatArray | None = None,
     colormap: str = "plasma",
+    line_color: str = "k",
+    alpha: float = 0.7,
     save_path: str | Path | None = None,
 ) -> Axes:
     """
@@ -38,6 +40,10 @@ def plot_2dcells_as_matplotlib_fig(
     colorby : FloatArray, shape (N,), optional
         a 1d array of scalars for coloring the cells, if None, the cells will be colored
         by their respective volume.
+    line_color : str, optional
+        cell boundary color, must be a valid matplotlib color string.
+    alpha : float, optional
+        controls how transparent the cell colours are.
     colormap : str, optional
         a string representing one of the supported colormaps in the matplotlib library.
     save_path : str or None
@@ -104,7 +110,7 @@ def plot_2dcells_as_matplotlib_fig(
             verts[vidx, 1],
             color=colors[cell_numbers[k]],
             linewidth=1,
-            alpha=0.7,
+            alpha=alpha,
         )
 
     idx = 0
@@ -112,7 +118,7 @@ def plot_2dcells_as_matplotlib_fig(
         nv = cells[idx]
         vidx = cells[idx + 1 : idx + nv + 1]
         idx = idx + nv + 1
-        ax.plot(verts[vidx, 0], verts[vidx, 1], "k", linewidth=1)
+        ax.plot(verts[vidx, 0], verts[vidx, 1], line_color, linewidth=1)
 
     if title is not None:
         ax.set_title(title)
